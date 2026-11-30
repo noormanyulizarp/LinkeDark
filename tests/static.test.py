@@ -114,6 +114,34 @@ for js in ("shared.js", "content.js", "background.js", "popup/popup.js"):
     r = subprocess.run(["node", "--check", p], capture_output=True, text=True)
     check(f"syntax {js}", r.returncode == 0, r.stderr.strip()[:120])
 
+# ------------------------------------------------------------- security ----
+# MV3 extensions must run under the default CSP: no eval, no remote code,
+# no inline scripts, and no inline event handlers.
+JS_SOURCES = ("shared.js", "content.js", "background.js", "popup/popup.js")
+SINKS = ("eval(", "new Function", "innerHTML", "outerHTML",
+         "insertAdjacentHTML", "document.write", "fetch(", "XMLHttpRequest",
+         "WebSocket", "sendBeacon")
+sink_hits = []
+for js in JS_SOURCES:
+    with open(os.path.join(EXT, js), encoding="utf-8") as f:
+        src = f.read()
+    sink_hits += [f"{js}: {s}" for s in SINKS if s in src]
+check("no dangerous sinks / network APIs in extension JS", not sink_hits,
+      "; ".join(sink_hits) if sink_hits else f"{len(JS_SOURCES)} files scanned")
+
+with open(os.path.join(EXT, "background.js"), encoding="utf-8") as f:
+    bg_src = f.read()
+imports = re.findall(r"importScripts\(\s*['\"]([^'\"]+)['\"]", bg_src)
+check("importScripts loads only local files",
+      bool(imports) and all(not u.startswith(("http:", "https:", "//")) for u in imports), str(imports))
+
+inline_scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", html, re.I)
+check("popup.html has no inline <script> (MV3 CSP)", not inline_scripts, str(inline_scripts[:1]))
+inline_handlers = re.findall(r"<[a-zA-Z][^>]*\son[a-z]+\s*=", html, re.I)
+check("popup.html has no inline event handlers", not inline_handlers, str(inline_handlers[:1]))
+check("manifest keeps the default secure CSP (no custom policy)", "content_security_policy" not in m)
+check("no web_accessible_resources exposure", "web_accessible_resources" not in m)
+
 # ---------------------------------------------------------------- results ---
 fails = [r for r in results if r[0] == FAIL]
 for status, name, detail in results:

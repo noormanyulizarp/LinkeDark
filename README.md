@@ -31,11 +31,11 @@ the entire codebase is vanilla JavaScript, HTML, and CSS.
 
 ## Testing
 
-A five-layer suite (94 checks in total) runs automatically in CI on every push:
+A five-layer suite (100 checks in total) runs automatically in CI on every push:
 
 | Layer | File | Coverage |
 |---|---|---|
-| 1. Static | `tests/static.test.py` | MV3 manifest shape, minimal permissions, CSS scoping, syntax |
+| 1. Static | `tests/static.test.py` | MV3 manifest shape, minimal permissions, CSS scoping, syntax, security (no eval/remote code, default CSP, no inline handlers) |
 | 2. Unit | `tests/unit/shared.test.js` | Host normalization, exclusion matching, corrupted data |
 | 3. Integration | `tests/integration.test.py` | Mock feed/login/jobs (real LinkedIn DOM classes), WCAG contrast, toggle, popup shim |
 | 4. Glass audit | `tests/glass.test.py` | Computed styles: backdrop-filter, rgba, blurred orbs, gradients, glow |
@@ -138,7 +138,7 @@ automatically by the integration layer.
 - Bump `version` in `manifest.json` (semver) and record it in the changelog on every release.
 - Changelog v1.0.0 — initial release: class-scoped theme, global toggle, exclusion
   list, quick-exclude, badge, glassmorphism popup, anti-FOUC, and the five-layer
-  test suite (94 checks).
+  test suite (100 checks).
 
 ## License
 
