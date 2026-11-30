@@ -1,12 +1,13 @@
 /**
  * LinkedIn Dark Mode — Glass Edition
- * popup.js — logika UI popup glassmorphism.
+ * popup.js — the glassmorphism popup UI logic.
  *
- * Komunikasi: TIDAK ada pesan langsung ke content script. Semua state lewat
- * chrome.storage.sync, dan content script mendengarkan storage.onChanged.
- * Ini membuat popup, halaman LinkedIn, dan badge selalu sinkron tanpa
- * permission tambahan (tidak perlu "tabs" permission: host_permissions
- * linkedin.com sudah cukup untuk membaca URL tab aktif LinkedIn).
+ * Communication: there are NO direct messages to the content script. All state
+ * flows through chrome.storage.sync, and the content script listens to
+ * storage.onChanged. This keeps the popup, LinkedIn pages, and the badge in
+ * sync without extra permissions (no "tabs" permission needed:
+ * host_permissions for linkedin.com is enough to read the active tab's URL
+ * when it is a LinkedIn page).
  */
 (function (shared) {
   'use strict';
@@ -34,14 +35,14 @@
   /* ---------- render ---------- */
 
   function render() {
-    // Saklar + pill status
+    // Switch + status pill
     $('toggleSwitch').setAttribute('aria-checked', String(state.enabled));
     var pill = $('statusPill');
-    pill.textContent = state.enabled ? 'Aktif' : 'Nonaktif';
+    pill.textContent = state.enabled ? 'Active' : 'Inactive';
     pill.classList.toggle('is-on', state.enabled);
     pill.classList.toggle('is-off', !state.enabled);
 
-    // Chip pengecualian
+    // Exclusion chips
     var list = state.excluded;
     $('exclCount').textContent = String(list.length);
     var ul = $('chipList');
@@ -66,7 +67,7 @@
     x.type = 'button';
     x.className = 'chip-x';
     x.textContent = '\u00d7';
-    x.setAttribute('aria-label', 'Hapus ' + host + ' dari daftar');
+    x.setAttribute('aria-label', 'Remove ' + host + ' from the list');
     x.addEventListener('click', function () { removeHost(host); });
 
     li.appendChild(label);
@@ -84,17 +85,17 @@
     $('siteHost').textContent = currentHost;
     var excluded = shared.isExcluded(currentHost, state.excluded);
     var btn = $('siteExcludeBtn');
-    btn.textContent = excluded ? 'Aktifkan di sini' : 'Kecualikan situs ini';
+    btn.textContent = excluded ? 'Enable here' : 'Exclude this site';
     btn.classList.toggle('is-excluded', excluded);
   }
 
-  /* ---------- aksi ---------- */
+  /* ---------- actions ---------- */
 
   function toggleTheme() {
     state.enabled = !state.enabled;
     writeSettings(function () {
       render();
-      toast(state.enabled ? 'Mode gelap aktif' : 'Mode gelap nonaktif');
+      toast(state.enabled ? 'Dark mode on' : 'Dark mode off');
     });
   }
 
@@ -110,22 +111,22 @@
   function addHost(raw) {
     var host = shared.normalizeHost(raw);
     if (!host) {
-      toast('Masukkan nama host terlebih dahulu', true);
+      toast('Enter a host name first', true);
       return;
     }
     if (!shared.isLinkedInHost(host)) {
-      toast('Hanya linkedin.com dan subdomainnya yang didukung', true);
+      toast('Only linkedin.com and its subdomains are supported', true);
       return;
     }
     if (shared.isExcluded(host, state.excluded)) {
-      toast(host + ' sudah ada di daftar', true);
+      toast(host + ' is already on the list', true);
       return;
     }
     state.excluded.push(host);
     writeSettings(function () {
       $('hostInput').value = '';
       render();
-      toast(host + ' dikecualikan — tema mati di sana');
+      toast(host + ' excluded — the theme is off there');
     });
   }
 
@@ -136,7 +137,7 @@
     });
     writeSettings(function () {
       render();
-      toast(target + ' dihapus dari daftar');
+      toast(target + ' removed from the list');
     });
   }
 
@@ -150,7 +151,7 @@
     }, 2100);
   }
 
-  /* ---------- event ---------- */
+  /* ---------- events ---------- */
 
   $('toggleSwitch').addEventListener('click', toggleTheme);
 
@@ -161,9 +162,9 @@
 
   $('siteExcludeBtn').addEventListener('click', toggleSiteExclusion);
 
-  /* ---------- sinkronisasi eksternal ---------- */
+  /* ---------- external sync ---------- */
 
-  // Perubahan dari tempat lain (mis. popup lain / halaman LinkedIn) tetap tercermin.
+  // Changes made elsewhere (other popup instances / the LinkedIn page) are still reflected.
   chrome.storage.onChanged.addListener(function (changes, area) {
     if (area !== shared.STORAGE_AREA) return;
     readSettings(function (next) {

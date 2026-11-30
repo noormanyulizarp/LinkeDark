@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""LinkeDark — uji integrasi halaman mock LinkedIn + popup dengan shim chrome.*.
+"""LinkeDark — integration test: mock LinkedIn pages + popup with a chrome.* shim.
 
-Bagian A — halaman mock LinkedIn (feed, login, jobs):
-  1. Screenshot tema TERANG (kondisi awal).
-  2. Injeksi dark.css + kelas ldm-active (mensimulasikan content script).
-  3. Screenshot tema GELAP.
-  4. Audit kontras WCAG pada pasangan warna kunci (target >= 4.5:1).
-  5. Simulasi toggle: kelas dilepas -> latar kembali terang.
+Part A — mock LinkedIn pages (feed, login, jobs):
+  1. Screenshot the LIGHT theme (initial state).
+  2. Inject dark.css + the ldm-active class (simulating the content script).
+  3. Screenshot the DARK theme.
+  4. Audit WCAG contrast on key color pairs (target >= 4.5:1).
+  5. Toggle simulation: class removed -> background returns to light.
 
-Bagian B — popup dengan shim chrome.* (uji asap UI):
-  a. Status aktif di tab LinkedIn (kartu "Halaman ini" tampil).
-  b. Status nonaktif setelah klik toggle (state tersimpan di shim store).
-  c. Menambah host ke daftar pengecualian (chip + toast) + penolakan input.
+Part B — popup with a chrome.* shim (UI smoke test):
+  a. Active state on a LinkedIn tab (the "This page" card is shown).
+  b. Inactive state after clicking the toggle (state saved in the shim store).
+  c. Adding a host to the exclusion list (chip + toast) and rejecting bad input.
 
-Artikel keluaran: tests/artifacts/*.png + results_integration.json
-Prasyarat: playwright (chromium), jalankan dari root repo.
+Output artifacts: tests/artifacts/*.png + results_integration.json
+Prerequisites: playwright (chromium); run from the repo root.
 """
 import functools
 import http.server
@@ -26,7 +26,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
-EXT = os.path.dirname(TESTS)                     # root repo
+EXT = os.path.dirname(TESTS)                     # repo root
 MOCK = os.path.join(TESTS, "mock")
 ART = os.path.join(TESTS, "artifacts")
 RESULTS_PATH = os.path.join(ART, "results_integration.json")
@@ -68,24 +68,24 @@ CONTRAST_JS = """
 
 PAIRS = {
     "feed": [
-        ("Nama aktor vs kartu", ".feed-shared-actor__name", 4.5),
-        ("Teks post vs kartu", ".update-components-text", 4.5),
-        ("Meta sekunder vs kartu", ".feed-shared-actor__sub-description", 4.5),
-        ("Link di kartu", ".right-rail a", 4.5),
-        ("Label tombol muted vs permukaannya", ".artdeco-button--muted", 4.5),
-        ("Label tombol primary vs aksen", ".right-rail .artdeco-button--primary", 4.5),
-        ("Link navigasi vs bilah nav", ".global-nav__primary-item a", 4.5),
+        ("Actor name vs card", ".feed-shared-actor__name", 4.5),
+        ("Post text vs card", ".update-components-text", 4.5),
+        ("Secondary meta vs card", ".feed-shared-actor__sub-description", 4.5),
+        ("Link on card", ".right-rail a", 4.5),
+        ("Muted button label vs its surface", ".artdeco-button--muted", 4.5),
+        ("Primary button label vs accent", ".right-rail .artdeco-button--primary", 4.5),
+        ("Nav link vs nav bar", ".global-nav__primary-item a", 4.5),
     ],
     "login": [
-        ("Judul login vs kartu", ".login-card h1", 4.5),
-        ("Subjudul login vs kartu", ".login-card .sub", 4.5),
-        ("Link di kartu login", ".login-card a", 4.5),
-        ("Teks input vs kolomnya", "#session_key", 4.5),
+        ("Login heading vs card", ".login-card h1", 4.5),
+        ("Login subheading vs card", ".login-card .sub", 4.5),
+        ("Link on login card", ".login-card a", 4.5),
+        ("Input text vs its field", "#session_key", 4.5),
     ],
     "jobs": [
-        ("Judul lowongan vs kartu", ".job-card-container .title", 4.5),
-        ("Meta lowongan vs kartu", ".job-card-container .meta", 4.5),
-        ("Judul detail vs kartu", ".job-details-jobs-unified-top-card h2", 4.5),
+        ("Job title vs card", ".job-card-container .title", 4.5),
+        ("Job meta vs card", ".job-card-container .meta", 4.5),
+        ("Detail heading vs card", ".job-details-jobs-unified-top-card h2", 4.5),
     ],
 }
 
@@ -103,13 +103,13 @@ def test_pages(browser, port):
         page.wait_for_timeout(350)
         page.screenshot(path=os.path.join(ART, f"mock-{page_name}-light.png"))
 
-        # Simulasi kerja content script + CSS deklaratif
+        # Simulate the content script's work + the declarative CSS
         page.add_style_tag(path=os.path.join(EXT, "dark.css"))
         page.evaluate("document.documentElement.classList.add('ldm-active')")
         page.wait_for_timeout(400)
         page.screenshot(path=os.path.join(ART, f"mock-{page_name}-dark.png"))
 
-        # Audit kontras
+        # Contrast audit
         for label, sel, need in PAIRS[page_name]:
             r = page.evaluate(CONTRAST_JS, sel)
             if r is None:
@@ -120,7 +120,7 @@ def test_pages(browser, port):
                 "ratio": r, "pass": r >= need,
             })
 
-        # Simulasi toggle OFF: kelas dilepas, latar harus kembali terang
+        # Toggle OFF simulation: class removed, background must return to light
         page.evaluate("document.documentElement.classList.remove('ldm-active')")
         page.wait_for_timeout(300)
         bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
@@ -154,14 +154,14 @@ def test_popup_shim(browser):
     page.goto("file://" + os.path.join(EXT, "popup", "popup.html"))
     page.wait_for_timeout(400)
 
-    # Status a: aktif + tab LinkedIn
+    # State a: enabled + a LinkedIn tab
     visible = page.locator("#siteCard").is_visible()
     checked = page.locator("#toggleSwitch").get_attribute("aria-checked")
     page.screenshot(path=os.path.join(ART, "popup-on-linkedin.png"))
-    results["popup"].append({"state": "aktif+linkedin", "site_card_visible": visible, "aria_checked": checked,
+    results["popup"].append({"state": "enabled+linkedin", "site_card_visible": visible, "aria_checked": checked,
                              "pass": visible and checked == "true"})
 
-    # Status b: toggle OFF
+    # State b: toggle OFF
     page.click("#toggleSwitch")
     page.wait_for_timeout(350)
     checked = page.locator("#toggleSwitch").get_attribute("aria-checked")
@@ -169,23 +169,23 @@ def test_popup_shim(browser):
     results["popup"].append({"state": "toggle-off", "aria_checked": checked, "store_enabled": page.evaluate("window.__store.enabled"),
                              "pass": checked == "false" and page.evaluate("window.__store.enabled") is False})
 
-    # Status c: tambah pengecualian
-    page.click("#toggleSwitch")  # nyalakan lagi
+    # State c: add an exclusion
+    page.click("#toggleSwitch")  # turn it back on
     page.fill("#hostInput", "recruiting.linkedin.com")
     page.locator("#addForm button[type=submit]").click()
     page.wait_for_timeout(400)
     chips = page.locator("#chipList .chip").count()
     page.screenshot(path=os.path.join(ART, "popup-exclusion.png"))
-    results["popup"].append({"state": "tambah-pengecualian", "chips": chips,
+    results["popup"].append({"state": "add-exclusion", "chips": chips,
                              "store_excluded": page.evaluate("window.__store.excluded"),
                              "pass": chips == 1 and page.evaluate("window.__store.excluded[0]") == "recruiting.linkedin.com"})
 
-    # Validasi input terlarang
+    # Reject forbidden input
     page.fill("#hostInput", "google.com")
     page.locator("#addForm button[type=submit]").click()
     page.wait_for_timeout(300)
     chips = page.locator("#chipList .chip").count()
-    results["popup"].append({"state": "input-invalid", "chips_still": chips,
+    results["popup"].append({"state": "invalid-input", "chips_still": chips,
                              "pass": chips == 1})
     page.close()
 
@@ -206,22 +206,22 @@ def main():
     with open(RESULTS_PATH, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
 
-    print("=== KONTRAS (target >= 4.5:1) ===")
+    print("=== CONTRAST (target >= 4.5:1) ===")
     for c in results["contrast"]:
         mark = "PASS" if c["pass"] else "FAIL"
         print(f"[{mark}] {c['page']:6s} {c['pair']} = {c['ratio']}")
-    print("\n=== SIMULASI TOGGLE ===")
+    print("\n=== TOGGLE SIMULATION ===")
     for t in results["toggle_simulation"]:
         mark = "PASS" if t["restored"] else "FAIL"
-        print(f"[{mark}] {t['page']}: body bg setelah OFF = {t['body_bg_after_off']}")
-    print("\n=== POPUP (shim chrome.*) ===")
+        print(f"[{mark}] {t['page']}: body bg after OFF = {t['body_bg_after_off']}")
+    print("\n=== POPUP (chrome.* shim) ===")
     for r in results["popup"]:
         mark = "PASS" if r["pass"] else "FAIL"
         print(f"[{mark}] {json.dumps(r, ensure_ascii=False)}")
 
     n_pass = sum(1 for c in results["contrast"] if c["pass"]) + sum(1 for t in results["toggle_simulation"] if t["restored"]) + sum(1 for r in results["popup"] if r["pass"])
     n_all = len(results["contrast"]) + len(results["toggle_simulation"]) + len(results["popup"])
-    print(f"\nTOTAL: {n_pass}/{n_all} lulus")
+    print(f"\nTOTAL: {n_pass}/{n_all} passed")
     return 0 if n_pass == n_all else 1
 
 

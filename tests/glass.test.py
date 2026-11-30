@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""LinkeDark — audit gaya glassmorphism popup secara komputasional.
+"""LinkeDark — computational glassmorphism style audit for the popup.
 
-Memuat popup.html dengan shim chrome.* minimal, lalu membaca computed styles
-untuk memastikan resep glass benar-benar diterapkan peramban:
-backdrop-filter, latar rgba, border transparan, blur orb, gradien, glow,
-dan pill status berwarna.
+Loads popup.html with a minimal chrome.* shim, then reads the computed styles
+to make sure the glass recipe is genuinely applied by the browser:
+backdrop-filter, rgba backgrounds, transparent borders, blurred orbs,
+gradients, glow, and the colored status pill.
 
-Jalankan: python3 tests/glass.test.py
+Run: python3 tests/glass.test.py
 """
 import os
 
 from playwright.sync_api import sync_playwright
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
-EXT = os.path.dirname(TESTS)  # root repo
+EXT = os.path.dirname(TESTS)  # repo root
 
 SHIM = """
 (() => {
@@ -51,16 +51,16 @@ with sync_playwright() as p:
         ok_all = ok_all and ok
         print(f"[{'PASS' if ok else 'FAIL'}] {name} — {prop}: {val}")
 
-    check("Kartu kaca memakai backdrop-filter blur", ".glass", "backdropFilter", "blur")
-    check("Kartu kaca latar rgba transparan", ".glass", "backgroundColor", "rgba")
-    check("Kartu kaca punya border transparan", ".glass", "borderTopColor", "rgba")
-    check("Orb 1 memakai filter blur besar", ".orb-1", "filter", "blur(52px)")
-    check("Saklar ON memakai gradien biru", "#toggleSwitch", "backgroundImage", "linear-gradient")
-    check("Saklar ON punya glow (box-shadow biru)", "#toggleSwitch", "boxShadow", "rgba(10, 102, 194")
-    check("Logo memakai gradien biru LinkedIn", ".logo", "backgroundImage", "linear-gradient")
-    check("Pill status aktif berwarna hijau glass", "#statusPill", "color", "159, 228, 195")
-    check("Chip pengecualian tampil (shim store)", ".chip", "backgroundColor", "rgba")
+    check("Glass card uses backdrop-filter blur", ".glass", "backdropFilter", "blur")
+    check("Glass card has an rgba transparent background", ".glass", "backgroundColor", "rgba")
+    check("Glass card has a transparent border", ".glass", "borderTopColor", "rgba")
+    check("Orb 1 uses a large blur filter", ".orb-1", "filter", "blur(52px)")
+    check("ON switch uses a blue gradient", "#toggleSwitch", "backgroundImage", "linear-gradient")
+    check("ON switch has a glow (blue box-shadow)", "#toggleSwitch", "boxShadow", "rgba(10, 102, 194")
+    check("Logo uses the LinkedIn blue gradient", ".logo", "backgroundImage", "linear-gradient")
+    check("Active status pill is green glass", "#statusPill", "color", "159, 228, 195")
+    check("Exclusion chip is shown (shim store)", ".chip", "backgroundColor", "rgba")
     browser.close()
 
-print("\nGAYA GLASS:", "SEMUA PASS" if ok_all else "ADA FAIL")
+print("\nGLASS STYLE:", "ALL PASS" if ok_all else "HAS FAILURES")
 raise SystemExit(0 if ok_all else 1)

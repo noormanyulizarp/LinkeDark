@@ -1,4 +1,4 @@
-# Artefak uji yang dihasilkan saat runtime (screenshot, hasil, sertifikat uji)
+# Test artifacts generated at runtime (screenshots, results, test certificates)
 tests/artifacts/
 tests/.certs/
 
@@ -10,6 +10,6 @@ __pycache__/
 # Node
 node_modules/
 
-# Sistem / editor
+# OS / editor
 .DS_Store
 *.swp

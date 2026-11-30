@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <!-- Latar dekoratif: orb cahaya biru yang di-blur (fondasi efek glass) -->
+  <!-- Decorative background: blurred blue light orbs (the glass effect foundation) -->
   <div class="orbs" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -15,7 +15,7 @@
   </div>
 
   <main class="popup">
-    <!-- HEADER: identitas + status pill -->
+    <!-- HEADER: brand + status pill -->
     <header class="glass head">
       <div class="brand">
         <span class="logo" aria-hidden="true">in</span>
@@ -24,46 +24,46 @@
           <p class="brand-sub">Glass Edition</p>
         </div>
       </div>
-      <span class="pill" id="statusPill" role="status" aria-live="polite">Aktif</span>
+      <span class="pill" id="statusPill" role="status" aria-live="polite">Active</span>
     </header>
 
-    <!-- KARTU TOGGLE: saklar utama on/off -->
+    <!-- TOGGLE CARD: the main on/off switch -->
     <section class="glass card toggle-card">
       <div class="toggle-copy">
-        <h2>Mode Gelap</h2>
-        <p>Terapkan tema gelap elegan di semua halaman LinkedIn</p>
+        <h2>Dark Mode</h2>
+        <p>Apply an elegant dark theme across all LinkedIn pages</p>
       </div>
       <button type="button" id="toggleSwitch" class="switch" role="switch"
-              aria-checked="true" aria-label="Aktifkan atau matikan mode gelap">
+              aria-checked="true" aria-label="Turn dark mode on or off">
         <span class="knob" aria-hidden="true"></span>
       </button>
     </section>
 
-    <!-- KARTU SITUS AKTIF: hanya tampil saat membuka LinkedIn -->
+    <!-- ACTIVE SITE CARD: only shown while browsing LinkedIn -->
     <section class="glass card site-card" id="siteCard" hidden>
-      <p class="site-label">Halaman ini</p>
+      <p class="site-label">This page</p>
       <div class="site-row">
         <span class="site-host" id="siteHost">www.linkedin.com</span>
-        <button type="button" class="btn-site" id="siteExcludeBtn">Kecualikan situs ini</button>
+        <button type="button" class="btn-site" id="siteExcludeBtn">Exclude this site</button>
       </div>
     </section>
 
-    <!-- KARTU PENGECUALIAN: daftar subdomain yang diabaikan -->
+    <!-- EXCLUSION CARD: list of ignored subdomains -->
     <section class="glass card excl-card">
       <div class="excl-head">
-        <h2>Daftar Pengecualian</h2>
+        <h2>Exclusion List</h2>
         <span class="count" id="exclCount">0</span>
       </div>
 
       <ul class="chips" id="chipList"></ul>
-      <p class="empty" id="emptyMsg">Belum ada situs yang dikecualikan — tema berlaku di seluruh LinkedIn.</p>
+      <p class="empty" id="emptyMsg">No excluded sites yet — the theme applies to all of LinkedIn.</p>
 
       <form class="add-row" id="addForm" autocomplete="off">
-        <input type="text" id="hostInput" class="host-input" placeholder="cth: recruiting.linkedin.com"
-               aria-label="Host LinkedIn yang akan dikecualikan" spellcheck="false">
-        <button type="submit" class="btn-add" aria-label="Tambahkan host ke daftar pengecualian">+</button>
+        <input type="text" id="hostInput" class="host-input" placeholder="e.g. recruiting.linkedin.com"
+               aria-label="LinkedIn host to exclude" spellcheck="false">
+        <button type="submit" class="btn-add" aria-label="Add host to the exclusion list">+</button>
       </form>
-      <p class="hint">Hanya linkedin.com dan subdomainnya (cth: jobs.linkedin.com) yang dapat ditambahkan.</p>
+      <p class="hint">Only linkedin.com and its subdomains (e.g. jobs.linkedin.com) can be added.</p>
     </section>
 
     <!-- FOOTER -->
@@ -73,7 +73,7 @@
       <span>Chrome MV3 · Glassmorphism</span>
     </footer>
 
-    <!-- Toast umpan balik aksi -->
+    <!-- Action feedback toast -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 

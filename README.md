@@ -3,49 +3,45 @@
 [![CI](https://github.com/noormanyulizarp/LinkeDark/actions/workflows/ci.yml/badge.svg)](https://github.com/noormanyulizarp/LinkeDark/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Tema gelap kustom untuk LinkedIn sebagai extension Chrome (Manifest V3) — dengan popup
-**glassmorphism**, toggle on/off global, dan daftar pengecualian per subdomain.
-Tanpa dependensi, tanpa akses jaringan, tanpa pengumpulan data: seluruh kode adalah
-vanilla JavaScript, HTML, dan CSS.
+A custom dark theme for LinkedIn shipped as a Chrome extension (Manifest V3) —
+with a **glassmorphism** popup, a global on/off toggle, and a per-subdomain
+exclusion list. Zero dependencies, zero network access, zero data collection:
+the entire codebase is vanilla JavaScript, HTML, and CSS.
 
-> **English** — LinkeDark is a custom dark theme for LinkedIn shipped as a Chrome MV3
-> extension: a glassmorphism popup, a global on/off toggle, and a per-subdomain exclusion
-> list. Zero dependencies, zero network access, zero data collection.
+## Key Features
 
-## Fitur Utama
-
-| Fitur | Detail |
+| Feature | Details |
 |---|---|
-| Toggle on/off | Saklar utama di popup; efek instan tanpa reload |
-| Daftar pengecualian | Matikan tema per subdomain (mis. `recruiting.linkedin.com`) |
-| Quick exclude | Tombol "Kecualikan situs ini" saat sedang membuka LinkedIn |
-| Tanpa kedipan (FOUC) | Kelas tema dipasang pada `document_start` |
-| Persistensi | `chrome.storage.sync` — ikut akun Chrome (sinkron antar perangkat) |
-| Gambar aman | Override warna langsung — BUKAN `filter: invert`, foto/video tampil normal |
-| Badge status | Ikon toolbar menampilkan `ON` / `OFF` |
-| Privasi | Permission hanya `storage`; tanpa analytics; 100% lokal |
+| On/off toggle | Main switch in the popup; takes effect instantly without a reload |
+| Exclusion list | Turn the theme off per subdomain (e.g. `recruiting.linkedin.com`) |
+| Quick exclude | An "Exclude this site" button while you are browsing LinkedIn |
+| No flash (FOUC) | The theme class is installed at `document_start` |
+| Persistence | `chrome.storage.sync` — follows your Chrome account (synced across devices) |
+| Image safe | Direct color overrides — NOT `filter: invert`, so photos and videos render normally |
+| Status badge | The toolbar icon shows `ON` / `OFF` |
+| Privacy | Storage permission only; no analytics; 100% local |
 
-## Pemasangan (Load unpacked)
+## Installation (Load unpacked)
 
-1. Buka `chrome://extensions` di Chrome (versi 88+).
-2. Aktifkan **Developer mode** (toggle kanan atas).
-3. Klik **Load unpacked**.
-4. Pilih root repo ini (folder yang berisi `manifest.json`).
-5. Badge ikon menampilkan **ON**; pin extension di toolbar agar mudah diakses.
+1. Open `chrome://extensions` in Chrome (version 88+).
+2. Enable **Developer mode** (top-right toggle).
+3. Click **Load unpacked**.
+4. Select this repository's root (the folder that contains `manifest.json`).
+5. The icon badge shows **ON**; pin the extension to the toolbar for quick access.
 
-## Pengujian
+## Testing
 
-Rangkaian uji lima lapis (total 94 pemeriksa) berjalan otomatis di CI pada setiap push:
+A five-layer suite (94 checks in total) runs automatically in CI on every push:
 
-| Lapisan | Berkas | Cakupan |
+| Layer | File | Coverage |
 |---|---|---|
-| 1. Statis | `tests/static.test.py` | Struktur manifes MV3, permission minimal, scope CSS, sintaks |
-| 2. Unit | `tests/unit/shared.test.js` | Normalisasi host, pencocokan pengecualian, data korup |
-| 3. Integrasi | `tests/integration.test.py` | Mock feed/login/jobs (DOM kelas asli LinkedIn), kontras WCAG, toggle, popup shim |
-| 4. Audit glass | `tests/glass.test.py` | Computed-style: backdrop-filter, rgba, blur orb, gradien, glow |
-| 5. E2E | `tests/e2e.test.py` | Extension ASLI di Chromium (Load unpacked), popup `chrome.*` asli, badge via service worker |
+| 1. Static | `tests/static.test.py` | MV3 manifest shape, minimal permissions, CSS scoping, syntax |
+| 2. Unit | `tests/unit/shared.test.js` | Host normalization, exclusion matching, corrupted data |
+| 3. Integration | `tests/integration.test.py` | Mock feed/login/jobs (real LinkedIn DOM classes), WCAG contrast, toggle, popup shim |
+| 4. Glass audit | `tests/glass.test.py` | Computed styles: backdrop-filter, rgba, blurred orbs, gradients, glow |
+| 5. E2E | `tests/e2e.test.py` | The REAL extension in Chromium (Load unpacked), the real `chrome.*` popup, badge via the service worker |
 
-Menjalankan lokal:
+Running locally:
 
 ```bash
 pip install -r tests/requirements.txt
@@ -53,14 +49,15 @@ python -m playwright install chromium
 bash tests/run_all.sh
 ```
 
-Uji E2E memuat extension sungguhan melalui `--load-extension` dan memetakan
-`www.linkedin.com` ke server HTTPS lokal (sertifikat uji + `--host-resolver-rules`),
-sehingga injeksi tema, popup, dan badge diuji pada URL asli LinkedIn tanpa perlu login.
-Hasil uji (screenshot + JSON) tersimpan di `tests/artifacts/` (di-gitignore).
+The E2E test loads the actual extension via `--load-extension` and maps
+`www.linkedin.com` to a local HTTPS server (test certificate + `--host-resolver-rules`),
+so theme injection, the popup, and the badge are tested against the genuine
+LinkedIn URL without needing a login. Test results (screenshots + JSON) are
+written to `tests/artifacts/` (gitignored).
 
-## Cara Kerja
+## How It Works
 
-![Arsitektur LinkeDark](docs/diagrams/arch.png)
+![LinkeDark architecture](docs/diagrams/arch.png)
 
 ```
 [Popup] --toggle--> chrome.storage.sync {enabled, excluded}
@@ -69,80 +66,80 @@ Hasil uji (screenshot + JSON) tersimpan di `tests/artifacts/` (di-gitignore).
                             v
 [Content Script] <---- event ----> [Background SW -> badge ON/OFF]
        |
-       v  enabled && host tidak dikecualikan ?
-  <html class="ldm-active">   ==>  dark.css aktif  ==>  LinkedIn gelap
+       v  enabled && host not excluded ?
+  <html class="ldm-active">   ==>  dark.css is live  ==>  LinkedIn goes dark
 ```
 
-Seluruh aturan `dark.css` di-scope pada selector `html.ldm-active`; content script hanya
-menambah/melepas kelas itu. Perubahan pengaturan dipantau lewat `storage.onChanged`
-sehingga toggle langsung berefek di semua tab terbuka tanpa reload.
+Every rule in `dark.css` is scoped to the `html.ldm-active` selector; the content
+script only adds or removes that class. Setting changes are observed through
+`storage.onChanged`, so a toggle takes effect in every open tab without a reload.
 
-Skema penyimpanan (`chrome.storage.sync`):
+Storage schema (`chrome.storage.sync`):
 
-| Key | Tipe | Default | Makna |
+| Key | Type | Default | Meaning |
 |---|---|---|---|
-| `enabled` | boolean | `true` | Status global tema |
-| `excluded` | string[] | `[]` | Hostname yang dikecualikan (exact match) |
+| `enabled` | boolean | `true` | Global theme state |
+| `excluded` | string[] | `[]` | Excluded hostnames (exact match) |
 
-## Struktur Repo
+## Repository Structure
 
 ```
 LinkeDark/
-├── manifest.json          # Konfigurasi MV3 (permissions: storage saja)
-├── dark.css               # Tema — seluruh selector ter-scope html.ldm-active
-├── shared.js              # Helper murni (dipakai 3 konteks + unit test)
-├── content.js             # Pasang/lepas kelas tema per halaman LinkedIn
-├── background.js          # Service worker: seed default + badge ON/OFF
-├── popup/                 # Popup glassmorphism (html + css + js)
+├── manifest.json          # MV3 config (permissions: storage only)
+├── dark.css               # The theme — every selector scoped to html.ldm-active
+├── shared.js              # Pure helpers (used by 3 contexts + unit tests)
+├── content.js             # Adds/removes the theme class per LinkedIn page
+├── background.js          # Service worker: seed defaults + ON/OFF badge
+├── popup/                 # Glassmorphism popup (html + css + js)
 ├── icons/                 # icon16/32/48/128.png
-├── tests/                 # 5 lapis suite uji + fixture mock
+├── tests/                 # 5-layer test suite + mock fixtures
 │   ├── unit/  mock/  static.test.py  integration.test.py
 │   ├── glass.test.py  e2e.test.py  run_all.sh  requirements.txt
-├── docs/diagrams/         # Diagram arsitektur & sekuen
+├── docs/diagrams/         # Architecture & sequence diagrams
 └── .github/workflows/     # CI (GitHub Actions)
 ```
 
-## Palet Warna (Design Token)
+## Color Palette (Design Tokens)
 
-| Token | Nilai | Peran |
+| Token | Value | Role |
 |---|---|---|
-| `--ldm-bg` | `#1b1f23` | Latar halaman |
-| `--ldm-surface-1` | `#24292f` | Kartu utama |
-| `--ldm-surface-2` | `#2b3138` | Dropdown/modal/input |
-| `--ldm-border` | `#3a424b` | Garis |
-| `--ldm-text-1` | `#e8eaed` | Teks utama (kontras 12,2:1 di atas kartu) |
-| `--ldm-text-2` | `#b6bcc4` | Teks sekunder |
-| `--ldm-accent` | `#0a66c2` | Biru identitas LinkedIn |
-| `--ldm-link` | `#7ab5f7` | Link di atas permukaan gelap |
+| `--ldm-bg` | `#1b1f23` | Page background |
+| `--ldm-surface-1` | `#24292f` | Primary cards |
+| `--ldm-surface-2` | `#2b3138` | Dropdowns / modals / inputs |
+| `--ldm-border` | `#3a424b` | Lines |
+| `--ldm-text-1` | `#e8eaed` | Primary text (12.2:1 contrast on cards) |
+| `--ldm-text-2` | `#b6bcc4` | Secondary text |
+| `--ldm-accent` | `#0a66c2` | LinkedIn brand blue |
+| `--ldm-link` | `#7ab5f7` | Links on dark surfaces |
 
-Seluruh pasangan teks utama/latar terukur ≥ 4,5:1 (WCAG AA) — diaudit otomatis
-di lapisan integrasi.
+Every primary text/background pair measures ≥ 4.5:1 (WCAG AA) — audited
+automatically by the integration layer.
 
 ## Troubleshooting
 
-| Gejala | Penyebab | Solusi |
+| Symptom | Cause | Fix |
 |---|---|---|
-| Halaman tetap terang | Toggle OFF, atau host masuk daftar pengecualian | Cek popup; hapus chip host |
-| Komponen baru masih terang | LinkedIn mengganti class pada redesign | Tambahkan selector baru di `dark.css` (selalu awali `html.ldm-active`) |
-| Popup tak menampilkan "Halaman ini" | Tab aktif bukan LinkedIn (normal) | Buka tab LinkedIn dulu |
-| Tema bertabrakan dengan dark mode native | Keduanya aktif bersamaan | Aman dipakai bersama; disarankan matikan dark mode native LinkedIn |
+| Page stays light | Toggle is OFF, or the host is on the exclusion list | Check the popup; remove the host's chip |
+| A new component still looks light | LinkedIn renamed classes in a redesign | Add the new selector to `dark.css` (always prefix it with `html.ldm-active`) |
+| Popup doesn't show "This page" | The active tab isn't LinkedIn (normal) | Open a LinkedIn tab first |
+| Theme clashes with native dark mode | Both are active at once | Safe to use together; disabling LinkedIn's native dark mode is recommended |
 
-## Kompatibilitas
+## Compatibility
 
-- **Browser:** Chrome 88+ (Manifest V3); juga kompatibel browser Chromium modern lain
-  yang mendukung MV3.
-- **Batasan:** LinkedIn kerap mengganti nama class internal — komponen baru yang belum
-  tercakup `dark.css` dapat tampak terang sampai diperbarui; badge mencerminkan toggle
-  global (bukan per-tab).
+- **Browsers:** Chrome 88+ (Manifest V3); also works in other modern Chromium-based
+  browsers that support MV3.
+- **Limitations:** LinkedIn frequently renames internal classes — components not yet
+  covered by `dark.css` may look light until it is updated; the badge reflects the
+  global toggle (not per-tab state).
 
-## Pengembangan
+## Development
 
-- Jalankan suite uji sebelum dan sesudah mengubah apa pun: `bash tests/run_all.sh`.
-- Naikkan `version` di `manifest.json` (semver) dan catat di changelog tiap rilis.
-- Changelog v1.0.0 — rilis awal: tema ter-scope kelas, toggle global, daftar
-  pengecualian, quick-exclude, badge, popup glassmorphism, anti-FOUC, suite uji
-  lima lapis (94 pemeriksaan).
+- Run the test suite before and after changing anything: `bash tests/run_all.sh`.
+- Bump `version` in `manifest.json` (semver) and record it in the changelog on every release.
+- Changelog v1.0.0 — initial release: class-scoped theme, global toggle, exclusion
+  list, quick-exclude, badge, glassmorphism popup, anti-FOUC, and the five-layer
+  test suite (94 checks).
 
-## Lisensi
+## License
 
 [MIT](LICENSE) © 2026 LinkeDark contributors

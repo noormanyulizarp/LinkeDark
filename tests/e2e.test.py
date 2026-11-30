@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""LinkeDark — ujung-ke-ujung (E2E) extension ASLI di Chromium (Playwright).
+"""LinkeDark — end-to-end (E2E) test running the REAL extension in Chromium (Playwright).
 
-Skenario:
-  1. Chromium memuat extension (Load unpacked) via --load-extension.
-  2. www.linkedin.com dipetakan ke server HTTPS lokal berisi halaman mock
-     (host-resolver-rules + sertifikat self-signed + --ignore-certificate-errors).
-  3. Verifikasi injeksi content script, kelas ldm-active, warna tema,
-     popup dengan chrome.* API SUNGGUHAN (bukan shim), toggle live tanpa
-     reload, pengecualian situs aktif, tambah/hapus chip, isi storage,
-     dan badge toolbar melalui service worker.
+Scenario:
+  1. Chromium loads the extension (Load unpacked) via --load-extension.
+  2. www.linkedin.com is mapped to a local HTTPS server serving mock pages
+     (host-resolver-rules + a self-signed certificate + --ignore-certificate-errors).
+  3. Verify content-script injection, the ldm-active class, theme colors, the
+     popup with the REAL chrome.* API (not a shim), live toggling without a
+     reload, active-site exclusion, adding/removing chips, storage contents,
+     and the toolbar badge via the service worker.
 
-Prasyarat: playwright terpasang beserta browser chromium (kanal penuh):
-  python3 -m playwright install chromium
-Sertifikat uji dibuat otomatis (openssl) di tests/.certs (di-gitignore).
+Prerequisites: playwright installed with the full chromium channel:
+  python -m playwright install chromium
+A test certificate is generated on the fly (openssl) into tests/.certs (gitignored).
 
-Hasil: tests/artifacts/e2e-*.png + results_e2e.json
+Artifacts: tests/artifacts/e2e-*.png + results_e2e.json
 """
 import json
 import os
@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
-EXT = os.path.dirname(TESTS)                     # root repo
+EXT = os.path.dirname(TESTS)                     # repo root
 MOCK = os.path.join(TESTS, "mock")
 ART = os.path.join(TESTS, "artifacts")
 CERT_DIR = os.path.join(TESTS, ".certs")
@@ -47,7 +47,7 @@ def record(name, ok, detail=""):
     print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" — {detail}" if detail else ""))
 
 
-# ------------------------------------------------------------- sertifikat --
+# ------------------------------------------------------------- certificate --
 def ensure_cert():
     key = os.path.join(CERT_DIR, "key.pem")
     crt = os.path.join(CERT_DIR, "cert.pem")
@@ -61,7 +61,7 @@ def ensure_cert():
     return key, crt
 
 
-# ------------------------------------------------------------ server HTTPS --
+# ------------------------------------------------------------ HTTPS server --
 class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         path = urlparse(path).path
@@ -84,7 +84,7 @@ def start_server(key, crt):
     return httpd
 
 
-# ------------------------------------------------------------------- uji ----
+# ------------------------------------------------------------------ tests ---
 def main():
     key, crt = ensure_cert()
     httpd = start_server(key, crt)
@@ -93,7 +93,7 @@ def main():
         ctx = p.chromium.launch_persistent_context(
             user_data_dir=tempfile.mkdtemp(prefix="linkedark-e2e-"),
             headless=True,
-            channel="chromium",           # chromium penuh: mendukung --load-extension
+            channel="chromium",           # full chromium: supports --load-extension
             viewport={"width": 1360, "height": 940},
             args=[
                 f"--disable-extensions-except={EXT}",
@@ -103,7 +103,7 @@ def main():
             ],
         )
 
-        # --- temukan ID extension lewat service worker ---
+        # --- find the extension ID via its service worker ---
         ext_id = None
         sw = None
         try:
@@ -118,109 +118,109 @@ def main():
                 ctx.wait_for_timeout(300)
         except Exception:
             pass
-        record("E-01 extension termuat (service worker aktif)", bool(ext_id), f"ext_id={ext_id}")
+        record("E-01 extension is loaded (service worker active)", bool(ext_id), f"ext_id={ext_id}")
         if not ext_id:
             ctx.close()
             httpd.shutdown()
             save()
             return 1
 
-        # --- E-02: halaman LinkedIn mock otomatis gelap ---
+        # --- E-02: the mock LinkedIn page goes dark automatically ---
         li = ctx.new_page()
         li.goto("https://www.linkedin.com/feed/", timeout=45000)
         li.wait_for_timeout(900)
         cls = li.evaluate("document.documentElement.className")
         bg = li.evaluate("getComputedStyle(document.body).backgroundColor")
         card_bg = li.evaluate("getComputedStyle(document.querySelector('.feed-shared-update-v2')).backgroundColor")
-        record("E-02 konten script menambahkan kelas ldm-active", "ldm-active" in cls, f"class='{cls}'")
-        record("E-03 latar halaman gelap (#1b1f23)", bg == "rgb(27, 31, 35)", f"bg={bg}")
-        record("E-04 kartu post memakai surface-1 (#24292f)", card_bg == "rgb(36, 41, 47)", f"card={card_bg}")
+        record("E-02 content script adds the ldm-active class", "ldm-active" in cls, f"class='{cls}'")
+        record("E-03 page background is dark (#1b1f23)", bg == "rgb(27, 31, 35)", f"bg={bg}")
+        record("E-04 post card uses surface-1 (#24292f)", card_bg == "rgb(36, 41, 47)", f"card={card_bg}")
         li.screenshot(path=os.path.join(ART, "e2e-feed-dark.png"))
 
-        # --- E-05..: popup ASLI (chrome.* sungguhan) ---
+        # --- E-05..: the REAL popup (genuine chrome.*) ---
         popup = ctx.new_page()
         popup.goto(f"chrome-extension://{ext_id}/popup/popup.html")
-        li.bring_to_front()          # jadikan tab LinkedIn tab aktif di window
+        li.bring_to_front()          # make the LinkedIn tab the active tab in its window
         popup.wait_for_timeout(300)
-        popup.reload()               # popup membaca ulang tab aktif
+        popup.reload()               # the popup re-reads the active tab
         popup.wait_for_timeout(500)
 
         pill = popup.locator("#statusPill").inner_text()
         checked = popup.locator("#toggleSwitch").get_attribute("aria-checked")
         site_visible = popup.locator("#siteCard").is_visible()
         site_host = popup.locator("#siteHost").inner_text() if site_visible else ""
-        record("E-05 popup terbuka, status 'Aktif'", pill == "Aktif" and checked == "true", f"pill={pill}")
-        record("E-06 popup mengenali halaman LinkedIn aktif", site_visible and site_host == "www.linkedin.com",
+        record("E-05 popup opens with 'Active' status", pill == "Active" and checked == "true", f"pill={pill}")
+        record("E-06 popup recognizes the active LinkedIn page", site_visible and site_host == "www.linkedin.com",
                f"site_card={site_visible}, host={site_host}")
         popup.screenshot(path=os.path.join(ART, "e2e-popup-active.png"), clip={"x": 0, "y": 0, "width": 340, "height": 600})
 
-        # --- E-07: toggle OFF mematikan tema TANPA reload ---
+        # --- E-07: toggling OFF disables the theme WITHOUT a reload ---
         popup.click("#toggleSwitch")
         popup.wait_for_timeout(800)
         cls_off = li.evaluate("document.documentElement.className")
         bg_off = li.evaluate("getComputedStyle(document.body).backgroundColor")
         pill_off = popup.locator("#statusPill").inner_text()
-        record("E-07 toggle OFF: kelas ldm-active hilang tanpa reload", "ldm-active" not in cls_off, f"class='{cls_off}'")
-        record("E-08 toggle OFF: latar kembali terang", bg_off == "rgb(244, 242, 238)", f"bg={bg_off}")
-        record("E-09 pill popup & state tersinkron", pill_off == "Nonaktif", f"pill={pill_off}")
+        record("E-07 toggle OFF: ldm-active class removed without a reload", "ldm-active" not in cls_off, f"class='{cls_off}'")
+        record("E-08 toggle OFF: background returns to light", bg_off == "rgb(244, 242, 238)", f"bg={bg_off}")
+        record("E-09 popup pill & state stay in sync", pill_off == "Inactive", f"pill={pill_off}")
 
-        # --- E-10: toggle ON kembali ---
+        # --- E-10: toggling back ON ---
         popup.click("#toggleSwitch")
         popup.wait_for_timeout(800)
         cls_on = li.evaluate("document.documentElement.className")
-        record("E-10 toggle ON: kelas ldm-active kembali", "ldm-active" in cls_on, f"class='{cls_on}'")
+        record("E-10 toggle ON: ldm-active class is back", "ldm-active" in cls_on, f"class='{cls_on}'")
 
-        # --- E-11: quick-exclude halaman aktif ---
+        # --- E-11: quick-exclude the active page ---
         popup.click("#siteExcludeBtn")
         popup.wait_for_timeout(800)
         cls_x = li.evaluate("document.documentElement.className")
         chips = popup.locator("#chipList .chip").count()
         btn_label = popup.locator("#siteExcludeBtn").inner_text()
-        record("E-11 quick-exclude: tema mati di halaman aktif", "ldm-active" not in cls_x, f"class='{cls_x}'")
-        record("E-12 chip muncul & tombol berubah", chips == 1 and btn_label == "Aktifkan di sini",
+        record("E-11 quick-exclude: theme off on the active page", "ldm-active" not in cls_x, f"class='{cls_x}'")
+        record("E-12 chip appears & button label changes", chips == 1 and btn_label == "Enable here",
                f"chips={chips}, label='{btn_label}'")
         popup.screenshot(path=os.path.join(ART, "e2e-popup-excluded.png"), clip={"x": 0, "y": 0, "width": 340, "height": 600})
         li.screenshot(path=os.path.join(ART, "e2e-feed-light-excluded.png"))
 
-        # --- E-13: aktifkan kembali via tombol situs ---
+        # --- E-13: re-enable via the site button ---
         popup.click("#siteExcludeBtn")
         popup.wait_for_timeout(800)
         cls_back = li.evaluate("document.documentElement.className")
-        record("E-13 aktifkan kembali: tema hidup lagi", "ldm-active" in cls_back, f"class='{cls_back}'")
+        record("E-13 re-enable: theme is live again", "ldm-active" in cls_back, f"class='{cls_back}'")
 
-        # --- E-14: tambah pengecualian lewat input (list mulai dari kosong) ---
+        # --- E-14: add an exclusion via the input (list starts empty) ---
         popup.fill("#hostInput", "recruiting.linkedin.com")
         popup.locator("#addForm button[type=submit]").click()
         popup.wait_for_timeout(600)
         chips = popup.locator("#chipList .chip").count()
-        record("E-14 tambah host via input", chips == 1, f"chips={chips}")
+        record("E-14 add host via input", chips == 1, f"chips={chips}")
 
-        # --- E-15: hapus chip ---
+        # --- E-15: remove the chip ---
         popup.locator("#chipList .chip-x").first.click()
         popup.wait_for_timeout(600)
         chips = popup.locator("#chipList .chip").count()
-        record("E-15 hapus chip", chips == 0, f"chips={chips}")
+        record("E-15 remove chip", chips == 0, f"chips={chips}")
 
-        # --- E-16: isi chrome.storage.sync terverifikasi ---
+        # --- E-16: chrome.storage.sync contents verified ---
         store = popup.evaluate("async () => await new Promise(r => chrome.storage.sync.get(null, r))")
-        record("E-16 storage.sync berisi state benar",
+        record("E-16 storage.sync holds the correct state",
                isinstance(store, dict) and store.get("enabled") is True
                and isinstance(store.get("excluded"), list) and len(store["excluded"]) == 0,
                json.dumps(store))
 
-        # --- E-17: badge (best effort lewat service worker) ---
+        # --- E-17: the badge (best effort via the service worker) ---
         try:
             badge = sw.evaluate("async () => await chrome.action.getBadgeText({})")
-            record("E-17 badge toolbar menampilkan ON", badge == "ON", f"badge='{badge}'")
+            record("E-17 toolbar badge shows ON", badge == "ON", f"badge='{badge}'")
         except Exception as e:
-            record("E-17 badge toolbar (tidak terukur otomatis)", False, f"skip: {str(e)[:60]}")
+            record("E-17 toolbar badge (cannot be measured automatically)", False, f"skip: {str(e)[:60]}")
 
-        # --- E-18: input terlarang ditolak ---
+        # --- E-18: forbidden input is rejected ---
         popup.fill("#hostInput", "google.com")
         popup.locator("#addForm button[type=submit]").click()
         popup.wait_for_timeout(400)
         chips = popup.locator("#chipList .chip").count()
-        record("E-18 domain di luar linkedin.com ditolak", chips == 0, f"chips={chips}")
+        record("E-18 domains outside linkedin.com are rejected", chips == 0, f"chips={chips}")
 
         ctx.close()
     httpd.shutdown()
@@ -232,7 +232,7 @@ def save():
     with open(RESULTS, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
     n_pass = sum(1 for r in results if r["pass"])
-    print(f"\nTOTAL E2E: {n_pass}/{len(results)} lulus")
+    print(f"\nE2E TOTAL: {n_pass}/{len(results)} passed")
     return 0 if n_pass == len(results) else 1
 
 

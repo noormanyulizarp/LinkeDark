@@ -1,25 +1,26 @@
 /**
  * LinkedIn Dark Mode — Glass Edition
- * shared.js — pure helper yang dipakai content.js, popup.js, background.js,
- * dan juga dipakai oleh test harness Node (module.exports).
+ * shared.js — pure helpers used by content.js, popup.js, background.js,
+ * and also by the Node test harness (module.exports).
  *
- * File ini sengaja tidak menyentuh DOM atau chrome.* agar mudah diuji.
+ * This file deliberately touches no DOM or chrome.* so it stays easy
+ * to unit test.
  */
 (function (root) {
   'use strict';
 
-  /** Area chrome.storage yang dipakai untuk menyimpan pengaturan. */
+  /** chrome.storage area used to persist settings. */
   var STORAGE_AREA = 'sync';
 
-  /** Nilai default pengaturan. */
+  /** Default settings values. */
   var DEFAULTS = { enabled: true, excluded: [] };
 
-  /** Kelas CSS pada <html> yang mengaktifkan seluruh tema gelap. */
+  /** CSS class on <html> that turns on the entire dark theme. */
   var PAGE_CLASS = 'ldm-active';
 
   /**
-   * Normalisasi input host apa pun menjadi hostname bersih.
-   * Contoh: "https://WWW.LinkedIn.com/feed/?x=1" -> "www.linkedin.com"
+   * Normalize any host-ish input into a clean hostname.
+   * Example: "https://WWW.LinkedIn.com/feed/?x=1" -> "www.linkedin.com"
    */
   function normalizeHost(raw) {
     return String(raw == null ? '' : raw)
@@ -30,13 +31,13 @@
       .replace(/:\d+$/, '');
   }
 
-  /** true bila host adalah linkedin.com atau salah satu subdomainnya. */
+  /** true when host is linkedin.com or one of its subdomains. */
   function isLinkedInHost(host) {
     var h = normalizeHost(host);
     return h === 'linkedin.com' || h.slice(-13) === '.linkedin.com';
   }
 
-  /** true bila host tercantum di daftar pengecualian (exact match setelah normalisasi). */
+  /** true when the host is on the exclusion list (exact match after normalization). */
   function isExcluded(host, list) {
     var h = normalizeHost(host);
     if (!Array.isArray(list)) return false;

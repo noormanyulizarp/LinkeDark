@@ -1,12 +1,12 @@
 /**
  * LinkedIn Dark Mode — Glass Edition
- * background.js — service worker Manifest V3.
+ * background.js — Manifest V3 service worker.
  *
- * Tanggung jawab:
- *  1. Seed pengaturan default saat instalasi (enabled: true, excluded: []).
- *  2. Menjaga badge toolbar (ON / OFF) sinkron dengan pengaturan global.
+ * Responsibilities:
+ *  1. Seed the default settings on install (enabled: true, excluded: []).
+ *  2. Keep the toolbar badge (ON / OFF) in sync with the global setting.
  *
- * Badge bersifat global (mengikuti toggle utama), bukan per-tab.
+ * The badge is global (it follows the main toggle), not per-tab.
  */
 importScripts('shared.js');
 
@@ -23,7 +23,7 @@ importScripts('shared.js');
     chrome.action.setBadgeBackgroundColor({ color: enabled ? COLOR_ON : COLOR_OFF });
   }
 
-  /** Seed default saat pertama kali dipasang (aman dipanggil berulang). */
+  /** Seed defaults the first time the extension is installed (safe to re-run). */
   chrome.runtime.onInstalled.addListener(function () {
     chrome.storage[shared.STORAGE_AREA].get(shared.DEFAULTS, function (settings) {
       settings = settings || {};
@@ -36,14 +36,14 @@ importScripts('shared.js');
     });
   });
 
-  /** Sinkronkan badge setiap kali browser dinyalakan. */
+  /** Sync the badge every time the browser starts. */
   chrome.runtime.onStartup.addListener(function () {
     chrome.storage[shared.STORAGE_AREA].get(shared.DEFAULTS, function (settings) {
       updateBadge((settings || {}).enabled !== false);
     });
   });
 
-  /** Reaksi instan saat toggle diubah dari popup. */
+  /** React instantly when the toggle is changed from the popup. */
   chrome.storage.onChanged.addListener(function (changes, area) {
     if (area !== shared.STORAGE_AREA) return;
     if (changes.enabled) {

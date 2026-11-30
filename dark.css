@@ -1,61 +1,61 @@
 /* ============================================================================
    LinkedIn Dark Mode — Glass Edition
-   dark.css — tema gelap kustom untuk LinkedIn (Chrome MV3)
+   dark.css — custom dark theme for LinkedIn (Chrome MV3)
 
-   PRINSIP ARSITEKTUR
-   ------------------
-   1. Setiap aturan di-scope pada "html.ldm-active". Tanpa kelas itu (toggle
-      OFF atau situs dikecualikan), file ini tidak berefek apa pun.
-   2. Tema diterapkan lewat CSS custom properties (design tokens) agar mudah
-      dirawat dan konsisten antar komponen.
-   3. !important dipakai secara sadar untuk mengalahkan spesifisitas stylesheet
-      host LinkedIn; jangkauannya tetap dibatasi selector yang sudah di-scope.
-   4. Teknik: override warna langsung (BUKAN filter: invert) sehingga gambar,
-      video, dan foto profil tampil apa adanya.
+   ARCHITECTURE PRINCIPLES
+   -----------------------
+   1. Every rule is scoped to "html.ldm-active". Without that class (toggle
+      OFF or an excluded site), this file has no effect whatsoever.
+   2. The theme is applied via CSS custom properties (design tokens) so it
+      stays maintainable and consistent across components.
+   3. !important is used deliberately to outrank the host page's stylesheet
+      specificity; its reach stays limited to the already-scoped selectors.
+   4. Technique: direct color overrides (NOT filter: invert), so images,
+      videos, and profile photos render as intended.
    ========================================================================== */
 
 /* ----------------------------------------------------------------------------
-   1. DESIGN TOKENS — palet gelap kustom ala LinkedIn malam
+   1. DESIGN TOKENS — a custom night-shift LinkedIn palette
    ---------------------------------------------------------------------------- */
 html.ldm-active {
   color-scheme: dark;
 
-  /* Latar halaman (paling gelap) */
+  /* Page background (darkest level) */
   --ldm-bg: #1b1f23;
 
-  /* Permukaan / kartu */
-  --ldm-surface-1: #24292f;          /* kartu utama: post, panel, card */
-  --ldm-surface-2: #2b3138;         /* terangkat: dropdown, modal, input */
-  --ldm-surface-3: #333a42;         /* hover / aktif */
+  /* Surfaces / cards */
+  --ldm-surface-1: #24292f;          /* primary cards: posts, panels, cards */
+  --ldm-surface-2: #2b3138;         /* raised: dropdowns, modals, inputs */
+  --ldm-surface-3: #333a42;         /* hover / active */
 
-  /* Garis dan pemisah */
+  /* Lines and separators */
   --ldm-border: #3a424b;
   --ldm-border-soft: #2e343c;
 
-  /* Tipografi */
-  --ldm-text-1: #e8eaed;            /* teks utama */
-  --ldm-text-2: #b6bcc4;           /* teks sekunder */
-  --ldm-text-3: #8b939c;           /* teks tersier / meta */
+  /* Typography */
+  --ldm-text-1: #e8eaed;            /* primary text */
+  --ldm-text-2: #b6bcc4;           /* secondary text */
+  --ldm-text-3: #8b939c;           /* tertiary text / meta */
 
-  /* Aksen identitas LinkedIn */
+  /* LinkedIn brand accent */
   --ldm-accent: #0a66c2;
   --ldm-accent-hover: #004182;
-  --ldm-link: #7ab5f7;             /* link di atas permukaan gelap */
+  --ldm-link: #7ab5f7;             /* links on dark surfaces */
 
-  /* Semantik */
+  /* Semantic colors */
   --ldm-success: #57bd94;
   --ldm-danger: #e06d6d;
 
-  /* Bayangan kartu di atas latar gelap */
+  /* Card shadow on the dark background */
   --ldm-card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 8px 24px rgba(0, 0, 0, 0.35);
 
-  /* Scrollbar gelap */
+  /* Dark scrollbar */
   scrollbar-color: #3a424b #1b1f23;
 
   /* ---- Defensive token overrides ------------------------------------------
-     LinkedIn modern memakai CSS custom properties design-token. Bila token
-     berikut ada di halaman, tema ikut terbawa tanpa perlu selector per
-     komponen. Bila tidak ada, blok ini tidak berefek (aman). */
+     Modern LinkedIn uses design-token CSS custom properties. If the tokens
+     below exist on the page, the theme follows along without extra per-
+     component selectors. If they are absent, this block is inert (safe). */
   --color-background: var(--ldm-bg);
   --color-background-container: var(--ldm-surface-1);
   --color-surface: var(--ldm-surface-1);
@@ -71,7 +71,7 @@ html.ldm-active {
 }
 
 /* ----------------------------------------------------------------------------
-   2. FONDASI HALAMAN — latar & tipografi dasar
+   2. PAGE FOUNDATION — base background & typography
    ---------------------------------------------------------------------------- */
 html.ldm-active body,
 html.ldm-active .application-outlet,
@@ -84,19 +84,19 @@ html.ldm-active body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Teks seleksi bergaya aksen LinkedIn */
+/* Selection text in LinkedIn accent style */
 html.ldm-active ::selection {
   background: rgba(10, 102, 194, 0.45);
   color: #ffffff;
 }
 
-/* Cincin fokus tetap terlihat di atas latar gelap */
+/* Focus ring stays visible on the dark background */
 html.ldm-active :focus-visible {
   outline: 2px solid var(--ldm-link);
   outline-offset: 1px;
 }
 
-/* Tipografi LinkedIn — kelas "t-*" stabil lintas redesign */
+/* LinkedIn typography — "t-*" classes are stable across redesigns */
 html.ldm-active .t-black,
 html.ldm-active .t-black--light,
 html.ldm-active .t-12,
@@ -115,7 +115,7 @@ html.ldm-active .t-black--light {
   color: var(--ldm-text-2) !important;
 }
 
-/* Tipografi semantik modern LinkedIn */
+/* Modern LinkedIn semantic typography */
 html.ldm-active .text-heading-xlarge,
 html.ldm-active .text-heading-xxlarge,
 html.ldm-active .text-heading-large,
@@ -135,7 +135,7 @@ html.ldm-active .text-body-xs {
   color: var(--ldm-text-2) !important;
 }
 
-/* Link dan tautan */
+/* Links */
 html.ldm-active a,
 html.ldm-active .app-aware-link,
 html.ldm-active a[data-control-name] {
@@ -148,7 +148,7 @@ html.ldm-active .app-aware-link:hover {
   text-decoration-color: #a3c9f9;
 }
 
-/* Warna ikon ikut teksnya agar kontras seragam */
+/* Icon colors follow their text for uniform contrast */
 html.ldm-active .t-black .li-icon,
 html.ldm-active .t-black--light .li-icon,
 html.ldm-active .t-12 .li-icon,
@@ -157,7 +157,7 @@ html.ldm-active .t-14 .li-icon {
 }
 
 /* ----------------------------------------------------------------------------
-   3. GLOBAL NAV — bilah navigasi atas
+   3. GLOBAL NAV — top navigation bar
    ---------------------------------------------------------------------------- */
 html.ldm-active .global-nav,
 html.ldm-active .global-nav__content,
@@ -183,7 +183,7 @@ html.ldm-active .global-nav {
   border-bottom: 1px solid var(--ldm-border-soft);
 }
 
-/* Kotak pencarian global */
+/* Global search box */
 html.ldm-active .search-global-typeahead,
 html.ldm-active .global-nav input[type="text"],
 html.ldm-active .global-nav input[type="search"] {
@@ -198,7 +198,7 @@ html.ldm-active .global-nav .typeahead-icon {
 }
 
 /* ----------------------------------------------------------------------------
-   4. KARTU & PERMUKAAN — post feed, panel, kartu profil/pekerjaan
+   4. CARDS & SURFACES — feed posts, panels, profile/job cards
    ---------------------------------------------------------------------------- */
 html.ldm-active .artdeco-card,
 html.ldm-active .feed-shared-update-v2,
@@ -220,7 +220,7 @@ html.ldm-active .job-card-container:hover {
   border-color: var(--ldm-border);
 }
 
-/* Konten post feed */
+/* Feed post content */
 html.ldm-active .update-components-text,
 html.ldm-active .feed-shared-text,
 html.ldm-active .feed-shared-actor__name,
@@ -233,7 +233,7 @@ html.ldm-active .feed-shared-actor__sub-description {
   color: var(--ldm-text-2) !important;
 }
 
-/* Panel komentar & reaksi */
+/* Comments & reactions panels */
 html.ldm-active .social-details-social-counts,
 html.ldm-active .social-details-social-activity {
   border-color: var(--ldm-border-soft) !important;
@@ -247,7 +247,7 @@ html.ldm-active .comments-reply-item {
   color: var(--ldm-text-1) !important;
 }
 
-/* Pratinjau artikel / dokumen pada post */
+/* Article / document previews on posts */
 html.ldm-active .feed-shared-article__description-container,
 html.ldm-active .feed-shared-article__title,
 html.ldm-active .feed-shared-mini-update-v2 {
@@ -255,14 +255,14 @@ html.ldm-active .feed-shared-mini-update-v2 {
   color: var(--ldm-text-1) !important;
 }
 
-/* Rail kiri/kanan tidak butuh latar sendiri — transparan di atas bg utama */
+/* Left/right rails need no background of their own — transparent over the main bg */
 html.ldm-active .scaffold-layout__aside,
 html.ldm-active .scaffold-layout__main,
 html.ldm-active .scaffold-layout-container {
   background-color: transparent !important;
 }
 
-/* Kartu "Tambahkan ke profil Anda" & semacamnya */
+/* "Add to profile" promo cards and the like */
 html.ldm-active .right-rail,
 html.ldm-active .right-rail .component-header {
   background-color: transparent !important;
@@ -270,9 +270,9 @@ html.ldm-active .right-rail .component-header {
 }
 
 /* ----------------------------------------------------------------------------
-   5. TOMBOL — sistem artdeco-button LinkedIn
+   5. BUTTONS — the LinkedIn artdeco-button system
    ---------------------------------------------------------------------------- */
-/* Primer: tetap biru identitas LinkedIn, teks putih */
+/* Primary: keeps the LinkedIn brand blue, white text */
 html.ldm-active .artdeco-button--primary {
   background-color: var(--ldm-accent) !important;
   border-color: var(--ldm-accent) !important;
@@ -284,7 +284,7 @@ html.ldm-active .artdeco-button--primary:hover {
   border-color: var(--ldm-accent-hover) !important;
 }
 
-/* Sekunder: transparan dengan garis biru terang, teks biru terang */
+/* Secondary: transparent with a light-blue border, light-blue text */
 html.ldm-active .artdeco-button--secondary {
   background-color: transparent !important;
   border: 1px solid var(--ldm-accent) !important;
@@ -296,7 +296,7 @@ html.ldm-active .artdeco-button--secondary:hover {
   color: #a3c9f9 !important;
 }
 
-/* Muted / tersier: permukaan gelap */
+/* Muted / tertiary: dark surface */
 html.ldm-active .artdeco-button--muted,
 html.ldm-active .artdeco-button--tertiary {
   background-color: var(--ldm-surface-2) !important;
@@ -310,7 +310,7 @@ html.ldm-active .artdeco-button--tertiary:hover {
   color: #ffffff !important;
 }
 
-/* Ghost: hanya teks */
+/* Ghost: text only */
 html.ldm-active .artdeco-button--ghost,
 html.ldm-active .artdeco-button--inverse {
   background-color: transparent !important;
@@ -323,7 +323,7 @@ html.ldm-active .artdeco-button--inverse:hover {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Tombol ikon bulat (reaction, follow, ...) */
+/* Round icon buttons (reaction, follow, ...) */
 html.ldm-active .artdeco-button--circle {
   background-color: transparent !important;
   color: var(--ldm-text-2) !important;
@@ -334,7 +334,7 @@ html.ldm-active .artdeco-button--circle:hover {
   color: #ffffff !important;
 }
 
-/* Tombol utama halaman login (kelas klasik LinkedIn) */
+/* Primary login-page button (classic LinkedIn class) */
 html.ldm-active .btn__primary--blue {
   background-color: var(--ldm-accent) !important;
   border-color: var(--ldm-accent) !important;
@@ -346,7 +346,7 @@ html.ldm-active .btn__primary--blue:hover {
 }
 
 /* ----------------------------------------------------------------------------
-   6. FORM & INPUT — kolom teks, pencarian, login
+   6. FORMS & INPUTS — text fields, search, login
    ---------------------------------------------------------------------------- */
 html.ldm-active .artdeco-text-input--input,
 html.ldm-active .basic-input,
@@ -384,7 +384,7 @@ html.ldm-active .artdeco-text-input--label {
   color: var(--ldm-text-2) !important;
 }
 
-/* Kolom login klasik */
+/* Classic login fields */
 html.ldm-active #session_key,
 html.ldm-active #session_password {
   background-color: #1a1f24 !important;
@@ -436,7 +436,7 @@ html.ldm-active .artdeco-toast__message {
   border: 1px solid var(--ldm-border) !important;
 }
 
-/* Garis pemisah generik */
+/* Generic separator lines */
 html.ldm-active .artdeco-divider,
 html.ldm-active hr,
 html.ldm-active .feed-shared-update-v2 .social-details-social-counts {
@@ -444,9 +444,9 @@ html.ldm-active .feed-shared-update-v2 .social-details-social-counts {
 }
 
 /* ----------------------------------------------------------------------------
-   8. HALAMAN KHUSUS — profil, pekerjaan, messaging, login
+   8. DEDICATED PAGES — profile, jobs, messaging, login
    ---------------------------------------------------------------------------- */
-/* Profil */
+/* Profile */
 html.ldm-active .pv-entity__extra-details,
 html.ldm-active .pv-deferred-area,
 html.ldm-active .pv-profile-section__card-info {
@@ -459,7 +459,7 @@ html.ldm-active .pv-top-card .text-body-medium {
   color: var(--ldm-text-1) !important;
 }
 
-/* Pekerjaan */
+/* Jobs */
 html.ldm-active .jobs-search-results-list,
 html.ldm-active .jobs-details__main-content,
 html.ldm-active .job-details-jobs-unified-top-card {
@@ -505,7 +505,7 @@ html.ldm-active .authentication-layout__card {
   border: 1px solid var(--ldm-border-soft) !important;
 }
 
-/* Halaman error / 404 */
+/* Error / 404 pages */
 html.ldm-active .error-page,
 html.ldm-active [data-view-name="error-page"] {
   background-color: var(--ldm-bg) !important;
@@ -513,16 +513,16 @@ html.ldm-active [data-view-name="error-page"] {
 }
 
 /* ----------------------------------------------------------------------------
-   9. UTILITAS AKHIR — state interaksi & aksesibilitas
+   9. FINAL UTILITIES — interaction states & accessibility
    ---------------------------------------------------------------------------- */
-/* Status hover generik untuk baris daftar (notif, orang yang dilihat, dsb.) */
+/* Generic hover state for list rows (notifications, viewed people, etc.) */
 html.ldm-active .reusable-search__result-container:hover,
 html.ldm-active .entity-result__item:hover,
 html.ldm-active .notification-block:hover {
   background-color: rgba(255, 255, 255, 0.04) !important;
 }
 
-/* Teks meta kecil (waktu, jumlah reaksi) */
+/* Small meta text (timestamps, reaction counts) */
 html.ldm-active .feed-shared-actor__sub-description,
 html.ldm-active .social-details-social-counts__replies-count,
 html.ldm-active .social-details-social-counts__social-proof-text,
@@ -531,14 +531,14 @@ html.ldm-active .visually-hidden + span {
   color: var(--ldm-text-3) !important;
 }
 
-/* Badge "Baru" / tombol verifikasi hijau */
+/* "New" badge / green verification button */
 html.ldm-active .feed-shared-actor__new-badge,
 html.ldm-active .notification-badge {
   background-color: var(--ldm-success) !important;
   color: #08281c !important;
 }
 
-/* Hargai preferensi pengguna yang mengurangi animasi */
+/* Respect the user's reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   html.ldm-active body {
     transition: none !important;

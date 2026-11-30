@@ -1,13 +1,13 @@
 /* ============================================================================
    LinkedIn Dark Mode — Glass Edition
-   popup.css — antarmuka popup bergaya GLASSMORPHISM
+   popup.css — the GLASSMORPHISM-styled popup interface
 
-   Resep glass:
-   - Latar popup: gradien gelap pekat (bukan transparan) + orb cahaya biru
-     yang di-blur besar di belakang kartu.
-   - Kartu: rgba(255,255,255,0.06) + backdrop-filter: blur + saturate,
-     border 1px rgba(255,255,255,0.12), radius 16px, highlight inset atas.
-   - Aksen identitas: biru LinkedIn #0a66c2 dan biru terang #7ab5f7.
+   Glass recipe:
+   - Popup background: deep dark gradient (not transparent) + blue light
+     orbs heavily blurred behind the cards.
+   - Cards: rgba(255,255,255,0.06) + backdrop-filter: blur + saturate,
+     1px border of rgba(255,255,255,0.12), 16px radius, inset top highlight.
+   - Brand accents: LinkedIn blue #0a66c2 and light blue #7ab5f7.
    ========================================================================== */
 
 :root {
@@ -41,14 +41,14 @@ body {
   position: relative;
 }
 
-/* ---------- Orbs: sumber cahaya di belakang kaca ---------- */
+/* ---------- Orbs: light sources behind the glass ---------- */
 .orbs { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .orb { position: absolute; border-radius: 50%; filter: blur(52px); opacity: 0.5; }
 .orb-1 { width: 190px; height: 190px; top: -60px; right: -50px; background: radial-gradient(circle, #0a66c2 0%, transparent 70%); }
 .orb-2 { width: 150px; height: 150px; bottom: -30px; left: -60px; background: radial-gradient(circle, #4da8da 0%, transparent 70%); }
 .orb-3 { width: 110px; height: 110px; top: 40%; left: 60%; background: radial-gradient(circle, #345 0%, transparent 70%); opacity: 0.35; }
 
-/* ---------- Kerangka popup ---------- */
+/* ---------- Popup shell ---------- */
 .popup {
   position: relative;
   z-index: 1;
@@ -59,7 +59,7 @@ body {
   min-height: 100%;
 }
 
-/* ---------- Kartu kaca dasar ---------- */
+/* ---------- Base glass card ---------- */
 .glass {
   background: var(--glass);
   backdrop-filter: blur(18px) saturate(150%);
@@ -116,7 +116,7 @@ body {
   border-color: var(--stroke);
 }
 
-/* ---------- Kartu umum ---------- */
+/* ---------- Generic card ---------- */
 .card { padding: 14px; }
 
 .toggle-card {
@@ -129,7 +129,7 @@ body {
 .toggle-copy h2 { font-size: 13.5px; font-weight: 600; }
 .toggle-copy p { font-size: 11px; color: var(--ink-3); margin-top: 3px; line-height: 1.45; }
 
-/* ---------- Saklar (switch) ---------- */
+/* ---------- Toggle switch ---------- */
 .switch {
   position: relative;
   width: 52px;
@@ -166,7 +166,7 @@ body {
   outline-offset: 2px;
 }
 
-/* ---------- Kartu situs aktif ---------- */
+/* ---------- Active site card ---------- */
 .site-card { padding: 12px 14px; }
 .site-label {
   font-size: 10px;
@@ -211,7 +211,7 @@ body {
 .btn-site.is-excluded:hover { background: rgba(76, 195, 138, 0.28); }
 .btn-site:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 
-/* ---------- Kartu pengecualian ---------- */
+/* ---------- Exclusion card ---------- */
 .excl-head {
   display: flex;
   align-items: center;
@@ -368,7 +368,7 @@ body {
 }
 .toast.error { border-color: rgba(224, 109, 109, 0.55); color: #ffb3b3; }
 
-/* ---------- Dukungan prefers-reduced-motion ---------- */
+/* ---------- prefers-reduced-motion support ---------- */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }

@@ -3,7 +3,7 @@
   "name": "LinkedIn Dark Mode — Glass Edition",
   "short_name": "LI Dark",
   "version": "1.0.0",
-  "description": "Tema gelap elegan untuk LinkedIn dengan toggle on/off dan daftar pengecualian per subdomain. An elegant custom dark theme for LinkedIn with an on/off toggle and per-site exclusion list.",
+  "description": "An elegant custom dark theme for LinkedIn with an on/off toggle, per-subdomain exclusion list, and a glassmorphism popup.",
   "minimum_chrome_version": "88",
   "icons": {
     "16": "icons/icon16.png",
