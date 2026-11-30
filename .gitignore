@@ -1,0 +1,15 @@
+# Artefak uji yang dihasilkan saat runtime (screenshot, hasil, sertifikat uji)
+tests/artifacts/
+tests/.certs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+
+# Sistem / editor
+.DS_Store
+*.swp

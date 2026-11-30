@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn Dark Mode — Glass Edition</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Latar dekoratif: orb cahaya biru yang di-blur (fondasi efek glass) -->
+  <div class="orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <main class="popup">
+    <!-- HEADER: identitas + status pill -->
+    <header class="glass head">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">in</span>
+        <div class="brand-titles">
+          <h1>LinkedIn Dark</h1>
+          <p class="brand-sub">Glass Edition</p>
+        </div>
+      </div>
+      <span class="pill" id="statusPill" role="status" aria-live="polite">Aktif</span>
+    </header>
+
+    <!-- KARTU TOGGLE: saklar utama on/off -->
+    <section class="glass card toggle-card">
+      <div class="toggle-copy">
+        <h2>Mode Gelap</h2>
+        <p>Terapkan tema gelap elegan di semua halaman LinkedIn</p>
+      </div>
+      <button type="button" id="toggleSwitch" class="switch" role="switch"
+              aria-checked="true" aria-label="Aktifkan atau matikan mode gelap">
+        <span class="knob" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <!-- KARTU SITUS AKTIF: hanya tampil saat membuka LinkedIn -->
+    <section class="glass card site-card" id="siteCard" hidden>
+      <p class="site-label">Halaman ini</p>
+      <div class="site-row">
+        <span class="site-host" id="siteHost">www.linkedin.com</span>
+        <button type="button" class="btn-site" id="siteExcludeBtn">Kecualikan situs ini</button>
+      </div>
+    </section>
+
+    <!-- KARTU PENGECUALIAN: daftar subdomain yang diabaikan -->
+    <section class="glass card excl-card">
+      <div class="excl-head">
+        <h2>Daftar Pengecualian</h2>
+        <span class="count" id="exclCount">0</span>
+      </div>
+
+      <ul class="chips" id="chipList"></ul>
+      <p class="empty" id="emptyMsg">Belum ada situs yang dikecualikan — tema berlaku di seluruh LinkedIn.</p>
+
+      <form class="add-row" id="addForm" autocomplete="off">
+        <input type="text" id="hostInput" class="host-input" placeholder="cth: recruiting.linkedin.com"
+               aria-label="Host LinkedIn yang akan dikecualikan" spellcheck="false">
+        <button type="submit" class="btn-add" aria-label="Tambahkan host ke daftar pengecualian">+</button>
+      </form>
+      <p class="hint">Hanya linkedin.com dan subdomainnya (cth: jobs.linkedin.com) yang dapat ditambahkan.</p>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="foot">
+      <span>v1.0.0</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span>Chrome MV3 · Glassmorphism</span>
+    </footer>
+
+    <!-- Toast umpan balik aksi -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="../shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
