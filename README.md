@@ -29,6 +29,27 @@ the entire codebase is vanilla JavaScript, HTML, and CSS.
 4. Select this repository's root (the folder that contains `manifest.json`).
 5. The icon badge shows **ON**; pin the extension to the toolbar for quick access.
 
+## Usage
+
+Everything lives in the popup — no page reload is ever needed:
+
+1. **Turn the theme on/off** — open the popup from the toolbar icon and flip the
+   **Dark Mode** switch. The change applies instantly in every open LinkedIn tab,
+   the toolbar badge switches between `ON` / `OFF`, and the pill in the popup
+   header shows `Active` / `Inactive`.
+2. **Exclude the site you are browsing** — while you are on a LinkedIn page (e.g.
+   `recruiting.linkedin.com`), the popup shows a **This page** card with the
+   hostname. Click **Exclude this site** and that subdomain returns to light
+   mode; the button then reads **Enable here** to switch the theme back on.
+3. **Add an exclusion manually** — type a hostname (e.g. `learning.linkedin.com`)
+   into the input under **Exclusion List** and press **+**. Only `linkedin.com`
+   and its subdomains are accepted; anything else shows an error toast.
+4. **Remove an exclusion** — click the `×` on a chip; the theme returns to that
+   subdomain immediately.
+
+Settings are stored in `chrome.storage.sync`, so they follow your Chrome account
+across devices.
+
 ## Testing
 
 A five-layer suite (100 checks in total) runs automatically in CI on every push:
@@ -86,6 +107,7 @@ Storage schema (`chrome.storage.sync`):
 ```
 LinkeDark/
 ├── manifest.json          # MV3 config (permissions: storage only)
+├── PROMPT.md              # Copy-paste setup prompt for AI coding harnesses
 ├── dark.css               # The theme — every selector scoped to html.ldm-active
 ├── shared.js              # Pure helpers (used by 3 contexts + unit tests)
 ├── content.js             # Adds/removes the theme class per LinkedIn page
@@ -135,6 +157,9 @@ automatically by the integration layer.
 ## Development
 
 - Run the test suite before and after changing anything: `bash tests/run_all.sh`.
+- Onboarding an AI coding assistant? Feed it [`PROMPT.md`](PROMPT.md) — a
+  self-contained, copy-paste prompt with the local setup, the verification
+  loop, and all project rules.
 - Bump `version` in `manifest.json` (semver) and record it in the changelog on every release.
 - Changelog v1.0.0 — initial release: class-scoped theme, global toggle, exclusion
   list, quick-exclude, badge, glassmorphism popup, anti-FOUC, and the five-layer
